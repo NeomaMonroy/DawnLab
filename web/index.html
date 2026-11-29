@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DawnLab · Golden Sun Dark Dawn Editor</title>
+<style>
+:root{--bg:#14121a;--panel:#1e1b26;--panel2:#262232;--line:#3a3448;--text:#ece6f5;--dim:#9b91ad;--gold:#f2b632;--gold2:#ffd76e;--red:#e5534b;--green:#57c27a;--blue:#5aa9e6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.4 "Noto Sans","DejaVu Sans",sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:14px;padding:8px 14px;background:linear-gradient(#2a2238,#1b1724);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:17px;color:var(--gold2);letter-spacing:1px}
+header .rom{color:var(--dim);font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav{display:flex;gap:2px;padding:0 14px;background:#1a1722;border-bottom:1px solid var(--line)}
+nav button{background:none;border:none;color:var(--dim);padding:9px 16px;cursor:pointer;font-size:13px;border-bottom:2px solid transparent}
+nav button.on{color:var(--gold2);border-bottom-color:var(--gold)}
+nav .dirty{margin-left:auto;align-self:center;color:var(--gold);font-size:12px}
+main{flex:1;overflow:hidden;display:flex}
+section{display:none;flex:1;overflow:hidden}
+section.on{display:flex}
+button.b,.b{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:6px 12px;cursor:pointer;font-size:12px}
+button.b:hover{border-color:var(--gold)}
+button.gold{background:var(--gold);color:#1a1300;border-color:var(--gold);font-weight:bold}
+input,select{background:#0f0d14;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:4px 6px;font-size:12px}
+input[type=number]{width:74px}
+input:focus,select:focus{outline:none;border-color:var(--gold)}
+.list{width:290px;border-right:1px solid var(--line);display:flex;flex-direction:column;background:var(--panel)}
+.list .search{padding:8px;border-bottom:1px solid var(--line);display:flex;gap:6px}
+.list .search input{flex:1}
+.items{overflow-y:auto;flex:1}
+.it{display:flex;align-items:center;gap:8px;padding:4px 8px;cursor:pointer;border-bottom:1px solid #2a2535}
+.it:hover{background:#2a2535}
+.it.sel{background:#3a2f1c}
+.it img{width:40px;height:40px;object-fit:contain;background:#0f0d14;border-radius:4px}
+.it .n{flex:1}
+.it .n small{display:block;color:var(--dim)}
+.tag{font-size:10px;padding:1px 5px;border-radius:8px;background:#352d45;color:var(--dim)}
+.tag.u{background:#4a2a2a;color:#ffb0a8}
+.edit{flex:1;overflow-y:auto;padding:16px 20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:13px;color:var(--gold2);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px 12px}
+.f label{display:block;color:var(--dim);font-size:11px;margin-bottom:2px}
+.f input,.f select{width:100%}
+.hero{display:flex;gap:16px;align-items:flex-start}
+.hero img{width:180px;height:180px;background:radial-gradient(#2e2840,#141118);border-radius:10px;border:1px solid var(--line);object-fit:contain}
+.hero h2{margin:0 0 4px;font-size:20px}
+.hero .sub{color:var(--dim);margin-bottom:10px}
+table.el{border-collapse:collapse}
+table.el td,table.el th{padding:3px 8px;text-align:left}
+table.el th{color:var(--dim);font-weight:normal;font-size:11px}
+.atk{display:grid;grid-template-columns:24px 1fr;gap:4px 8px;align-items:center}
+.atk select{width:100%}
+.atk .no{color:var(--dim);text-align:right}
+.desc{color:var(--dim);font-size:11px;min-height:14px}
+.scroll{flex:1;overflow-y:auto;padding:14px 18px}
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.grp{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:6px 10px;margin-bottom:6px}
+.grp .id{width:46px;color:var(--gold);font-weight:bold}
+.slot{display:flex;flex-direction:column;align-items:center;width:104px;background:#17141e;border:1px solid #2d2838;border-radius:6px;padding:4px;cursor:pointer;position:relative}
+.slot:hover{border-color:var(--gold)}
+.slot img{width:56px;height:56px;object-fit:contain}
+.slot .nm{font-size:11px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.slot .mm{display:flex;gap:2px;margin-top:2px}
+.slot .mm input{width:34px;padding:1px 3px;font-size:11px}
+.slot.empty{opacity:.45}
+.area{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.area .ah{display:flex;gap:10px;align-items:center;padding:8px 12px;background:#251f30;border-bottom:1px solid var(--line)}
+.area .ah b{color:var(--gold2);font-size:14px}
+.area .ah .maps{color:var(--dim);font-size:11px;flex:1}
+.area .roster{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid #2d2838}
+.mon{width:84px;text-align:center;font-size:10px;cursor:pointer}
+.mon img{width:72px;height:72px;object-fit:contain;background:radial-gradient(#2c2639,#17141e);border-radius:8px;display:block;margin:0 auto 2px}
+.mon:hover img{outline:1px solid var(--gold)}
+.tbl{padding:8px 12px;border-bottom:1px solid #2d2838}
+.tbl:last-child{border-bottom:none}
+.tbl .th{display:flex;gap:12px;align-items:center;margin-bottom:6px;color:var(--dim);font-size:12px}
+.tbl .th b{color:var(--text)}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
+.row{display:flex;align-items:center;gap:6px;background:#17141e;border:1px solid #2d2838;border-radius:6px;padding:4px 6px}
+.row .gb{flex:1;cursor:pointer;display:flex;align-items:center;gap:2px;min-height:34px;overflow:hidden}
+.row .gb img{width:32px;height:32px;object-fit:contain}
+.row .gb span{font-size:11px;color:var(--dim)}
+.row input{width:46px}
+.row .pc{width:42px;text-align:right;color:var(--gold);font-size:11px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:9}
+.modal.on{display:flex}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;width:min(900px,92vw);height:min(640px,86vh);display:flex;flex-direction:column}
+.mbox .mh{display:flex;gap:8px;padding:10px;border-bottom:1px solid var(--line);align-items:center}
+.mbox .mh input{flex:1}
+.mbox .mb{flex:1;overflow-y:auto;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.pick{width:120px;background:#17141e;border:1px solid #2d2838;border-radius:7px;padding:5px;cursor:pointer;text-align:center;font-size:11px}
+.pick:hover{border-color:var(--gold)}
+.pick img{width:80px;height:80px;object-fit:contain}
+.pick.wide{width:260px;text-align:left;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.pick.wide img{width:40px;height:40px}
+.pick.wide .gid{color:var(--gold);font-weight:bold;width:100%}
+.diff{max-width:900px}
+.diff .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.note{color:var(--dim);font-size:12px;margin:4px 0 10px}
+.start{margin:auto;text-align:center;max-width:560px}
+.start h2{color:var(--gold2)}
+.start .row2{display:flex;gap:8px;margin-top:14px}
+.start .row2 input{flex:1}
+#toast{position:fixed;bottom:16px;right:16px;background:#2a2338;border:1px solid var(--gold);padding:10px 14px;border-radius:8px;display:none;max-width:460px;z-index:10}
+#toast.err{border-color:var(--red)}
+.savebox{max-width:760px}
+.savebox .row2{display:flex;gap:8px}
+.savebox .row2 input{flex:1}
+
+.mapwrap{flex:1;display:flex;overflow:hidden}
+.mapcanvas{flex:1;position:relative;overflow:hidden;background:#0c0a10;cursor:grab}
+.mapcanvas canvas{position:absolute;left:0;top:0}
+.side{width:300px;border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:12px}
+.side h3{margin:4px 0 8px;font-size:13px;color:var(--gold2)}
+.side .f{margin-bottom:6px}
+.side .btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.hint{color:var(--dim);font-size:11px;margin:6px 0}
+.mgrid{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.mcard{width:112px;background:#17141e;border:1px solid #2d2838;border-radius:7px;padding:4px;cursor:pointer;text-align:center;font-size:11px}
+.mcard.sel{border-color:var(--gold)}
+.mcard img{width:100px;height:100px;object-fit:contain}
+.texrow{display:flex;gap:8px;align-items:center;background:#17141e;border:1px solid #2d2838;border-radius:6px;padding:6px;margin-bottom:6px}
+.texrow img{width:56px;height:56px;object-fit:contain;image-rendering:pixelated;background:repeating-conic-gradient(#333 0 25%,#222 0 50%) 0 0/12px 12px}
+.texrow .ti{flex:1;font-size:11px}
+.trow{display:flex;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid #2a2535;flex-wrap:wrap}
+.trow .tn{width:210px;font-weight:600}
+.trow .td{color:var(--dim);font-size:11px;width:140px}
+.trow input[type=number]{width:60px}
+.strow{display:grid;grid-template-columns:60px 1fr;gap:6px;padding:4px 8px;border-bottom:1px solid #2a2535;cursor:pointer}
+.strow:hover{background:#2a2535}
+.strow.sel{background:#3a2f1c}
+.strow .i{color:var(--gold);font-size:11px}
+.strow .t{white-space:pre-wrap;font-size:12px;max-height:4.4em;overflow:hidden}
+textarea{background:#0f0d14;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:6px;font:13px/1.4 monospace;width:100%;min-height:110px}
+.filebtn{position:relative;overflow:hidden;display:inline-block}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+</style>
+</head>
+<body>
+<header><h1>DAWNLAB</h1><div class="rom" id="romName">No ROM loaded</div><button class="b" onclick="openRomDialog()">Open ROM</button><button class="b gold" onclick="tab('save')">Save ROM</button></header>
+<nav id="nav">
+<button data-t="enemies" class="on">Enemies</button>
+<button data-t="areas">Map View</button>
+<button data-t="groups">Formations</button>
+<button data-t="maps">Map Editor</button>
+<button data-t="models">Models</button>
+<button data-t="music">Music</button>
+<button data-t="text">Text</button>
+<button data-t="items">Items &amp; Moves</button>
+<button data-t="chars">Characters</button>
+<button data-t="camera">Camera</button>
+<button data-t="diff">Difficulty</button>
+<button data-t="save">Save</button>
+<span class="dirty" id="dirty"></span>
+</nav>
+<main>
+<section id="s-start" class="on"><div class="start">
+<h2>Golden Sun: Dark Dawn editor</h2>
+<p class="note">Open your Golden Sun Dark Dawn (USA) ROM. Your original file is never changed, the edited game is saved as a new ROM.</p>
+<div class="row2"><input id="romPath" placeholder="/home/you/roms/Golden Sun - Dark Dawn (USA) (En,Es).nds"><button class="b" onclick="browse('romPath',false)">Browse</button><button class="b gold" onclick="openRom()">Open</button></div>
+</div></section>
+<section id="s-enemies"><div class="list"><div class="search"><input id="eq" placeholder="Search enemies" oninput="drawEnemyList()"><select id="ef" onchange="drawEnemyList()"><option value="all">All</option><option value="wild">In encounters</option><option value="other">Bosses/other</option></select></div><div class="items" id="elist"></div></div><div class="edit" id="eedit"></div></section>
+<section id="s-areas"><div class="scroll" id="areas"></div></section>
+<section id="s-groups"><div class="scroll"><div class="toolbar"><input id="gq" placeholder="Filter by enemy name or #id" oninput="drawGroups()"><select id="gf" onchange="drawGroups()"><option value="used">Used in encounter tables</option><option value="unused">Not used by any table</option><option value="all">All formations</option></select><span class="note" id="gcount"></span></div><div id="glist"></div></div></section>
+
+<section id="s-maps"><div class="list"><div class="search"><input id="mq2" placeholder="Search maps" oninput="drawMapList()"></div><div class="items" id="maplist"></div></div>
+<div class="mapwrap"><div class="mapcanvas" id="mapbox"><canvas id="mapcv"></canvas></div>
+<div class="side" id="mapside"><p class="note">Pick a map on the left.</p></div></div></section>
+<section id="s-models"><div class="scroll" style="display:flex;gap:16px;padding:0"><div style="flex:1;overflow-y:auto;padding:14px"><div class="toolbar"><input id="moq" placeholder="Search models" oninput="drawModels()"></div><div class="mgrid" id="mgrid"></div></div><div class="side" style="width:380px" id="mside"><p class="note">Pick a model.</p></div></div></section>
+<section id="s-music"><div class="scroll"><div class="card" id="songpanel" style="display:none"></div><div class="card"><h3>Songs (sequenced music)</h3><p class="note">MIDI exports play in any MIDI player. Imported MIDI files play with the instruments of the bank you choose (program numbers pick instruments from that bank, not General MIDI sounds). Use a MIDI text marker named loopStart to set the loop point.</p><div id="seqlist"></div></div>
+<div class="card"><h3>Summon audio streams</h3><p class="note">Replace with any PCM WAV (mono or stereo). It is resampled to 32728 Hz.</p><div id="strmlist"></div></div></div></section>
+<section id="s-text"><div class="list"><div class="search"><select id="tlang" onchange="loadTextFiles()"><option value="1">English</option><option value="5">Spanish</option></select><input id="tq" placeholder="Search all text" onkeydown="if(event.key==='Enter')textSearch()"></div><div class="items" id="tfiles"></div></div>
+<div style="flex:1;display:flex;flex-direction:column;overflow:hidden"><div style="padding:10px 14px;border-bottom:1px solid var(--line)" id="tedit"><p class="note">Pick a text file or search. Codes like {F013} are game control codes (names, numbers, colors, pauses). Keep them as they are.</p></div><div class="items" id="tlines" style="flex:1"></div></div></section>
+<section id="s-items"><div class="scroll"><div class="toolbar"><select id="imode" onchange="drawItems()"><option value="items">Items and weapons</option><option value="free">Replaceable duplicate slots</option><option value="abil">Moves and Psynergy</option></select><input id="iq" placeholder="Search by name or #id" oninput="drawItems()"><button class="b gold" onclick="saveItems()">Apply changes</button><span class="note" id="icount"></span></div>
+<p class="note">Edit stats, then Apply changes and Save ROM. To make a new weapon, take an item slot you don't need (there are duplicates and unused slots), rename it and give it new stats. Element: 0 Venus, 1 Mercury, 2 Mars, 3 Jupiter, 4 none.</p>
+<div id="ilist"></div></div></section>
+<section id="s-chars"><div class="scroll" style="display:flex;gap:16px;padding:0"><div style="flex:1;overflow-y:auto;padding:14px"><div class="toolbar"><select id="chk" onchange="drawChars()"><option value="field">Field models (walking around)</option><option value="battle">Battle models (party)</option></select><input id="chq" placeholder="Search, e.g. mut, terry, alex" oninput="drawChars()"></div><p class="note">Pick the character to replace (Matthew is f_mut00 in the field and mut in battle), then pick who takes their place. Field model swaps work best between characters that walk around, NPCs may miss some animations.</p><div class="mgrid" id="chgrid"></div></div><div class="side" style="width:340px" id="chside"><p class="note">Pick a character model.</p></div></div></section>
+<section id="s-camera"><div class="scroll"><div class="diff">
+<div class="card"><h3>Close camera</h3>
+<p class="note">Caps how far and how steep the field camera can go. The world map camera is pulled in close like the town intro, while cutscenes that are already closer keep their own camera moves. 18 units and 21 degrees match the town intro look.</p>
+<div class="grid">
+<div class="f"><label>Enabled</label><select id="camOn"><option value="1">On</option><option value="0">Off (original camera)</option></select></div>
+<div class="f"><label>Max distance (units)</label><input type="number" id="camDist" step="1" value="18"></div>
+<div class="f"><label>Max tilt (degrees)</label><input type="number" id="camTilt" step="1" value="21"></div>
+</div>
+<div style="margin-top:12px;display:flex;gap:8px"><button class="b gold" onclick="setCam()">Apply camera</button><button class="b" onclick="presetCam(18,21)">Town intro look</button><button class="b" onclick="presetCam(12,14)">Over the shoulder</button><button class="b" onclick="presetCam(26,21)">Normal town distance</button></div>
+<p class="note" id="camState"></p>
+</div>
+<div class="card"><h3>Speed-ups</h3>
+<div class="grid">
+<div class="f"><label>Hold Start to fast-forward dialogue</label><select id="skFast"><option value="1">On</option><option value="0">Off</option></select></div>
+<div class="f"><label>Faster opening narration (hold Start)</label><select id="skIntro"><option value="1">On</option><option value="0">Off</option></select></div>
+</div>
+<p class="note">Fast-forward: while you hold Start, every text box is confirmed instantly so talking scenes race by until you can move. Start itself is then used only for this. The narration option makes the opening story text run about twice as fast while Start is held, it does not cut it completely.</p>
+<div style="margin-top:8px"><button class="b gold" onclick="setSkips()">Apply speed-ups</button></div><p class="note" id="skState"></p></div></div></div></section>
+<section id="s-diff"><div class="scroll"><div class="diff">
+<div class="card"><h3>Bulk difficulty</h3>
+<p class="note">Percent values multiply the current numbers (100 = no change). Apply as many times as you like, then save the ROM.</p>
+<div class="grid">
+<div class="f"><label>Apply to</label><select id="dScope"><option value="wild">Encounter enemies</option><option value="other">Bosses / event / djinn</option><option value="all">All enemies</option></select></div>
+<div class="f"><label>HP %</label><input type="number" id="dHP" value="150"></div>
+<div class="f"><label>PP %</label><input type="number" id="dPP" value="150"></div>
+<div class="f"><label>Attack %</label><input type="number" id="dAtk" value="130"></div>
+<div class="f"><label>Defense %</label><input type="number" id="dDef" value="125"></div>
+<div class="f"><label>Agility %</label><input type="number" id="dAgi" value="120"></div>
+<div class="f"><label>Luck %</label><input type="number" id="dLuck" value="100"></div>
+<div class="f"><label>Elemental power %</label><input type="number" id="dPow" value="110"></div>
+<div class="f"><label>Elemental resist %</label><input type="number" id="dRes" value="110"></div>
+<div class="f"><label>EXP %</label><input type="number" id="dExp" value="70"></div>
+<div class="f"><label>Coins %</label><input type="number" id="dCoins" value="75"></div>
+<div class="f"><label>Extra turns per round</label><input type="number" id="dTurns" value="0"></div>
+<div class="f"><label>Item drops (steps rarer)</label><input type="number" id="dDrop" value="1"></div>
+<div class="f"><label>HP regen add</label><input type="number" id="dRegen" value="0"></div>
+</div>
+<div style="margin-top:12px;display:flex;gap:8px"><button class="b gold" onclick="applyDiff()">Apply to enemies</button><button class="b" onclick="presetDiff('hard')">Preset: Hard</button><button class="b" onclick="presetDiff('brutal')">Preset: Brutal</button></div>
+</div>
+<div class="card"><h3>Encounters</h3>
+<div class="grid">
+<div class="f"><label>Encounter rate %</label><input type="number" id="dRate" value="125"></div>
+<div class="f"><label>Extra enemies per slot</label><input type="number" id="dCount" value="1"></div>
+</div>
+<p class="note">Extra enemies raises the max count of every enemy in random formations (up to 9 total per slot). The battle screen still has a limit on how many enemies it can show.</p>
+<button class="b gold" onclick="applyEnc()">Apply to encounters</button>
+</div>
+<div class="card"><h3>Undo</h3><button class="b" onclick="reloadRom()">Reload everything from the ROM (drops unsaved edits)</button></div>
+</div></div></section>
+<section id="s-save"><div class="scroll"><div class="savebox">
+<div class="card"><h3>Save edited ROM</h3>
+<p class="note">Writes a new .nds with your changes. The original ROM is never overwritten.</p>
+<div class="row2"><input id="outPath"><button class="b" onclick="browse('outPath',true)">Browse</button><button class="b gold" onclick="saveRom()">Save</button></div>
+</div>
+<div class="card"><h3>Notes</h3>
+<p class="note">Enemy pictures are rendered from the game's own 3D battle models. If a picture shows the wrong monster, pick the right model in the enemy page, the choice is remembered.</p>
+<p class="note">Drop chance is 1 in 2 to the power of (rate - 1): rate 1 = always, 4 = 1/8, 8 = 1/128.</p>
+</div>
+</div></div></section>
+</main>
+<div class="modal" id="modal"><div class="mbox"><div class="mh"><b id="mtitle"></b><input id="mq" placeholder="Search" oninput="drawPicker()"><button class="b" onclick="closeModal()">Close</button></div><div class="mb" id="mbody"></div></div></div>
+<div id="toast"></div>
+<script>
+const AD=i=>{const d=S.abilityDesc[i]||'';return /^[？?\s]*$/.test(d)?'':d};let S=null,cur=12,dirty=false,pickCb=null,pickMode='',EL=['Venus','Mercury','Mars','Jupiter','Neutral'];
+const $=id=>document.getElementById(id);
+function toast(m,err){const t=$('toast');t.textContent=m;t.className=err?'err':'';t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',err?7000:3500)}
+function setDirty(v){dirty=v;$('dirty').textContent=v?'● unsaved changes':''}
+async function api(u,body){const r=await fetch(u,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.error||'error');return j}
+setInterval(()=>fetch('/api/ping').catch(()=>{}),10000);fetch('/api/ping');
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+function tab(t){if(!S&&t!=='start'){t='start'}document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+t));if(t==='areas')drawAreas();if(t==='groups')drawGroups();if(t==='enemies'){drawEnemyList();drawEnemy()}tabHook(t)}
+function openRomDialog(){S=S;document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-start'))}
+async function browse(id,save){try{const j=await api('/api/browse?save='+(save?1:0)+'&start='+encodeURIComponent($(id).value||''));$(id).value=j.path;if(!save)openRom()}catch(e){toast(e.message,1)}}
+async function openRom(){try{load(await api('/api/open',{path:$('romPath').value}));toast('ROM loaded')}catch(e){toast(e.message,1)}}
+async function reloadRom(){if(!S)return;if(dirty&&!confirm('Drop all unsaved edits?'))return;try{load(await api('/api/open',{path:S.rom}));toast('Reloaded from ROM')}catch(e){toast(e.message,1)}}
+function load(j){S=j;IT=null;SONG=null;CH=null;chSel=null;MAPS=null;MAP=null;MUS=null;TF=null;TCUR=null;ALLK=null;curModel=null;$('romName').textContent=j.rom;$('outPath').value=j.suggestOut;setDirty(false);computeUse();tab('enemies')}
+const E=id=>S.enemies[id-11];
+function model(id){return S.models[id]||''}
+function spr(id,s){const m=model(id);return m?'/sprite/'+m+'.png?s='+(s||128):'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><text x="32" y="40" font-size="28" text-anchor="middle" fill="#666">?</text></svg>')}
+function fspr(f,s){return '/sprite/'+f+'.png?s='+(s||128)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+let wild=new Set(),usedGroups=new Map();
+function computeUse(){wild=new Set();usedGroups=new Map();for(const t of S.tables){t.groups.forEach((g,i)=>{if(g&&t.weights[i]>0){if(!usedGroups.has(g))usedGroups.set(g,[]);usedGroups.get(g).push(t.id);for(const s of S.groups[g].slots)if(s.enemy!==11&&s.max>0)wild.add(s.enemy)}})}}
+function rateTxt(r){return r<=0?'never':r===1?'always':'1/'+Math.pow(2,r-1)}
+function drawEnemyList(){if(!S)return;const q=$('eq').value.toLowerCase(),f=$('ef').value;let h='';for(const e of S.enemies){if(e.id===11)continue;if(q&&!(e.name.toLowerCase().includes(q)||String(e.id)===q))continue;const w=wild.has(e.id);if(f==='wild'&&!w)continue;if(f==='other'&&w)continue;h+=`<div class="it ${e.id===cur?'sel':''}" onclick="cur=${e.id};drawEnemyList();drawEnemy()"><img loading="lazy" src="${spr(e.id,64)}"><div class="n">${esc(e.name)}<small>#${e.id} · Lv ${e.level} · HP ${e.hp}</small></div>${w?'':'<span class="tag">special</span>'}</div>`}$('elist').innerHTML=h}
+function num(label,path,min,max){const v=getp(E(cur),path);return `<div class="f"><label>${label}</label><input type="number" min="${min}" max="${max}" value="${v}" onchange="setp(E(cur),'${path}',clampn(this.value,${min},${max}),this)"></div>`}
+function getp(o,p){return p.split('.').reduce((a,k)=>a[k],o)}
+function setp(o,p,v,el){const ks=p.split('.');const last=ks.pop();const t=ks.reduce((a,k)=>a[k],o);t[last]=v;if(el)el.value=v;setDirty(true);if(p==='level'||p==='hp')drawEnemyList()}
+function clampn(v,a,b){v=parseInt(v);if(isNaN(v))v=a;return Math.max(a,Math.min(b,v))}
+let abilOpts='',itemOpts='';
+function buildOpts(){abilOpts=S.abilities.map((a,i)=>`<option value="${i}">${i} · ${esc(a||'?')}</option>`).join('');itemOpts=S.items.map((a,i)=>`<option value="${i}">${i} · ${esc(a||'?')}</option>`).join('')}
+function drawEnemy(){if(!S)return;if(!abilOpts)buildOpts();const e=E(cur);if(!e)return;const where=[];for(const [g,ts] of usedGroups)if(S.groups[g].slots.some(s=>s.enemy===e.id))where.push(...ts.map(t=>S.tables[t].area));const areas=[...new Set(where)].sort((a,b)=>a-b);
+let h=`<div class="card hero"><img src="${spr(e.id,256)}" id="bigspr"><div style="flex:1"><h2>${esc(e.name)}</h2><div class="sub">#${e.id} · ${areas.length?'appears in area '+areas.join(', '):'not in any random encounter (boss, event or unused)'}</div>
+<div class="grid">${num('Level','level',0,255)}${num('Actions per turn','turns',1,9)}${num('HP regen / turn','hpregen',0,255)}${num('PP regen / turn','ppregen',0,255)}
+<div class="f"><label>Model (picture)</label><select onchange="setModel(this.value)"><option value="">(none)</option>${S.modelFolders.map(f=>`<option ${f===model(e.id)?'selected':''}>${f}</option>`).join('')}</select></div></div></div></div>
+<div class="card"><h3>Stats</h3><div class="grid">${num('HP','hp',0,65535)}${num('PP','pp',0,65535)}${num('Attack','atk',0,65535)}${num('Defense','def',0,65535)}${num('Agility','agi',0,65535)}${num('Luck','luck',0,255)}</div></div>
+<div class="card"><h3>Elements</h3><div class="grid" style="margin-bottom:8px"><div class="f"><label>Main element</label><select onchange="setp(E(cur),'element',+this.value)">${EL.map((n,i)=>`<option value="${i}" ${e.element===i?'selected':''}>${n}</option>`).join('')}</select></div></div>
+<table class="el"><tr><th></th>${EL.slice(0,4).map(n=>`<th>${n}</th>`).join('')}</tr>
+<tr><th>Level</th>${[0,1,2,3].map(k=>`<td><input type="number" value="${e.elv[k]}" onchange="setp(E(cur),'elv.${k}',clampn(this.value,0,255),this)"></td>`).join('')}</tr>
+<tr><th>Power</th>${[0,1,2,3].map(k=>`<td><input type="number" value="${e.pow[k]}" onchange="setp(E(cur),'pow.${k}',clampn(this.value,0,65535),this)"></td>`).join('')}</tr>
+<tr><th>Resist</th>${[0,1,2,3].map(k=>`<td><input type="number" value="${e.res[k]}" onchange="setp(E(cur),'res.${k}',clampn(this.value,0,65535),this)"></td>`).join('')}</tr></table></div>
+<div class="card"><h3>Attacks (8 slots, each slot is a 1 in 8 chance per action)</h3><div class="atk">${e.attacks.map((a,k)=>`<div class="no">${k+1}</div><div><select id="atk${k}" onchange="setAtk(${k},+this.value)">${abilOpts}</select><div class="desc" id="ad${k}">${esc(AD(a))}</div></div>`).join('')}</div></div>
+<div class="card"><h3>Rewards</h3><div class="grid">${num('EXP','exp',0,9999999)}${num('Coins','coins',0,65535)}
+<div class="f"><label>Item drop</label><select id="itm" onchange="setp(E(cur),'item',+this.value)">${itemOpts}</select></div>
+<div class="f"><label>Drop chance</label><select onchange="setp(E(cur),'rate',+this.value)">${Array.from({length:11},(_,r)=>`<option value="${r}" ${e.rate===r?'selected':''}>${r} · ${rateTxt(r)}</option>`).join('')}</select></div></div></div>
+<div class="card"><h3>Advanced</h3><div class="grid">${num('Level flag','lvflag',0,255)}${num('AI byte 1','ai.0',0,255)}${num('AI byte 2','ai.1',0,255)}${num('AI byte 3','ai.2',0,255)}${num('AI byte 4','ai.3',0,255)}</div><p class="note">These bytes are not fully understood yet. Leave them alone unless you are experimenting.</p></div>`;
+$('eedit').innerHTML=h;e.attacks.forEach((a,k)=>$('atk'+k).value=a);$('itm').value=e.item}
+function setAtk(k,v){E(cur).attacks[k]=v;$('ad'+k).textContent=AD(v);setDirty(true)}
+async function setModel(f){try{S.models=await api('/api/model',{id:cur,folder:f});$('bigspr').src=spr(cur,256);drawEnemyList()}catch(e){toast(e.message,1)}}
+function grpLabel(g){const sl=S.groups[g].slots.filter(s=>s.enemy!==11&&s.max>0);return sl.map(s=>E(s.enemy).name+(s.min===s.max?' ×'+s.max:' ×'+s.min+'-'+s.max)).join(', ')||'(empty)'}
+function grpSprites(g,s){return S.groups[g].slots.filter(x=>x.enemy!==11&&x.max>0).map(x=>`<img loading="lazy" src="${spr(x.enemy,s||64)}" title="${esc(E(x.enemy).name)}">`).join('')}
+function drawAreas(){if(!S)return;computeUse();const byArea=new Map();for(const t of S.tables){if(!byArea.has(t.area))byArea.set(t.area,[]);byArea.get(t.area).push(t)}const maps=new Map(S.areas.map(a=>[a.code,a.maps]));const codes=[...new Set([...byArea.keys()])].sort((a,b)=>a-b);
+let h=`<p class="note">Each card is one encounter area of the game, with the maps that use it. The monster row shows everyone that can appear there. Click a formation to swap it, change weights to change how often it shows up, or change a table's area number to move it to another area.</p>`;
+for(const c of codes){const ts=byArea.get(c);const mons=new Set();for(const t of ts)t.groups.forEach((g,i)=>{if(g&&t.weights[i]>0)S.groups[g].slots.forEach(s=>{if(s.enemy!==11&&s.max>0)mons.add(s.enemy)})});const mp=maps.get(c);
+h+=`<div class="area"><div class="ah"><b>Area ${c}</b><span class="maps">${mp?'maps '+mp.join(', '):'no map list for this area code'}</span><span class="tag">${ts.length} table${ts.length>1?'s':''}</span></div><div class="roster">${[...mons].sort((a,b)=>a-b).map(id=>`<div class="mon" onclick="cur=${id};tab('enemies')"><img loading="lazy" src="${spr(id,128)}">${esc(E(id).name)}<br><span style="color:var(--dim)">Lv ${E(id).level}</span></div>`).join('')||'<span class="note">no monsters</span>'}</div>`;
+for(const t of ts){const tot=t.weights.reduce((a,b)=>a+b,0);h+=`<div class="tbl"><div class="th"><b>Table ${t.id}</b><span>Encounter rate <input type="number" value="${t.rate}" onchange="setT(${t.id},'rate',clampn(this.value,0,255))"></span><span>Area <input type="number" value="${t.area}" title="Area code this table belongs to" onchange="setT(${t.id},'area',clampn(this.value,0,999));drawAreas()"></span></div><div class="rows">`;
+t.groups.forEach((g,i)=>{const pc=tot?Math.round(t.weights[i]*100/tot):0;h+=`<div class="row"><div class="gb" onclick="pickGroup(${t.id},${i})" title="${esc(g?grpLabel(g):'empty')}">${g?grpSprites(g,64):'<span>+ add formation</span>'}${g?`<span>#${g}</span>`:''}</div><input type="number" value="${t.weights[i]}" title="weight" onchange="setW(${t.id},${i},clampn(this.value,0,255))"><span class="pc">${pc}%</span></div>`});h+='</div></div>'}
+h+='</div>'}
+const unusedE=S.enemies.filter(e=>e.id!==11&&!wild.has(e.id));
+h+=`<div class="area"><div class="ah"><b>Not in any random encounter</b><span class="maps">bosses, event battles, djinn and unused monsters. Put them in a formation, then put that formation in an area table to make them show up.</span></div><div class="roster">${unusedE.map(e=>`<div class="mon" onclick="cur=${e.id};tab('enemies')"><img loading="lazy" src="${spr(e.id,128)}">${esc(e.name)}<br><span style="color:var(--dim)">#${e.id} Lv ${e.level}</span></div>`).join('')}</div></div>`;
+$('areas').innerHTML=h}
+function setT(id,k,v){S.tables[id][k]=v;setDirty(true)}
+function setW(id,i,v){S.tables[id].weights[i]=v;setDirty(true);drawAreas()}
+function pickGroup(tid,i){pickMode='group';pickCb=g=>{S.tables[tid].groups[i]=g;if(g&&S.tables[tid].weights[i]===0)S.tables[tid].weights[i]=1;setDirty(true);drawAreas()};$('mtitle').textContent='Pick formation';$('mq').value='';openModal()}
+function pickEnemy(cb){pickMode='enemy';pickCb=cb;$('mtitle').textContent='Pick monster';$('mq').value='';openModal()}
+function openModal(){$('modal').classList.add('on');drawPicker();$('mq').focus()}
+function closeModal(){$('modal').classList.remove('on')}
+function drawPicker(){const q=$('mq').value.toLowerCase();let h='';if(pickMode==='char'){const list=CH[$('chk').value]||[];for(const p of list){if(q&&!chName(p).includes(q))continue;h+=`<div class="pick" onclick="choose('${p}')"><img loading="lazy" src="/api/sprite2?s=128&path=${encodeURIComponent(p)}"><div>${chName(p)}</div></div>`}$('mbody').innerHTML=h;return}if(pickMode==='model'){for(const f of S.modelFolders){if(q&&!f.includes(q))continue;h+=`<div class="pick" onclick="choose('${f}')"><img loading="lazy" src="${fspr(f,128)}"><div>${f}</div></div>`}$('mbody').innerHTML=h;return}if(pickMode==='enemy'){h+=`<div class="pick" onclick="choose(11)"><div style="height:80px;line-height:80px;color:var(--dim)">empty</div>(empty slot)</div>`;for(const e of S.enemies){if(e.id===11)continue;if(q&&!(e.name.toLowerCase().includes(q)||String(e.id)===q))continue;h+=`<div class="pick" onclick="choose(${e.id})"><img loading="lazy" src="${spr(e.id,128)}"><div>${esc(e.name)}</div><div style="color:var(--dim)">#${e.id} Lv ${e.level}</div></div>`}}else{h+=`<div class="pick wide" onclick="choose(0)"><span class="gid">none</span>empty slot</div>`;S.groups.forEach((g,i)=>{if(i===0)return;const lab=grpLabel(i);if(lab==='(empty)')return;if(q&&!(lab.toLowerCase().includes(q)||String(i)===q.replace('#','')))return;h+=`<div class="pick wide" onclick="choose(${i})"><span class="gid">#${i}${usedGroups.has(i)?'':' <span class="tag u">unused</span>'}</span>${grpSprites(i,64)}<div style="width:100%;color:var(--dim)">${esc(lab)}</div></div>`})}$('mbody').innerHTML=h}
+function choose(v){closeModal();if(pickCb)pickCb(v)}
+function drawGroups(){if(!S)return;computeUse();const q=$('gq').value.toLowerCase().replace('#',''),f=$('gf').value;let h='',n=0;S.groups.forEach((g,i)=>{if(i===0)return;const u=usedGroups.has(i);if(f==='used'&&!u)return;if(f==='unused'&&u)return;if(q&&!(String(i)===q||grpLabel(i).toLowerCase().includes(q)))return;if(++n>400)return;h+=`<div class="grp"><span class="id">#${i}</span>${g.slots.map((s,k)=>{const em=s.enemy===11;return `<div class="slot ${em?'empty':''}"><div onclick="pickSlot(${i},${k})" style="text-align:center;width:100%">${em?'<div style="height:56px;line-height:56px;color:var(--dim)">+</div>':`<img loading="lazy" src="${spr(s.enemy,64)}">`}<div class="nm">${em?'empty':esc(E(s.enemy).name)}</div></div><div class="mm"><input type="number" title="min" value="${s.min}" onchange="setSlot(${i},${k},'min',clampn(this.value,0,9))"><input type="number" title="max" value="${s.max}" onchange="setSlot(${i},${k},'max',clampn(this.value,0,9))"></div></div>`}).join('')}<span class="note">${u?'in tables '+[...new Set(usedGroups.get(i))].join(', '):'<span class="tag u">unused</span>'}</span></div>`});$('glist').innerHTML=h;$('gcount').textContent=n>400?'showing 400 of '+n+', filter to narrow':n+' formations'}
+function pickSlot(g,k){pickEnemy(v=>{const s=S.groups[g].slots[k];s.enemy=v;if(v===11){s.min=0;s.max=0}else if(s.max===0){s.min=1;s.max=1}setDirty(true);drawGroups()})}
+function setSlot(g,k,f,v){const s=S.groups[g].slots[k];s[f]=v;if(s.min>s.max){if(f==='min')s.max=s.min;else s.min=s.max}setDirty(true);drawGroups()}
+function presetDiff(p){const v=p==='hard'?{dHP:150,dPP:150,dAtk:130,dDef:125,dAgi:120,dLuck:100,dPow:110,dRes:110,dExp:70,dCoins:75,dTurns:0,dDrop:1,dRegen:0}:{dHP:220,dPP:200,dAtk:165,dDef:150,dAgi:140,dLuck:120,dPow:125,dRes:125,dExp:50,dCoins:50,dTurns:1,dDrop:2,dRegen:0};for(const k in v)$(k).value=v[k];toast('Preset loaded, press Apply to enemies')}
+function applyDiff(){const sc=$('dScope').value;const p=id=>(parseFloat($(id).value)||0)/100;const m=(v,f,mx)=>Math.max(0,Math.min(mx,Math.round(v*f)));let n=0;for(const e of S.enemies){if(e.id===11)continue;const w=wild.has(e.id);if(sc==='wild'&&!w)continue;if(sc==='other'&&w)continue;n++;e.hp=m(e.hp,p('dHP'),65535);e.pp=m(e.pp,p('dPP'),65535);e.atk=m(e.atk,p('dAtk'),65535);e.def=m(e.def,p('dDef'),65535);e.agi=m(e.agi,p('dAgi'),65535);e.luck=m(e.luck,p('dLuck'),255);for(let k=0;k<4;k++){e.pow[k]=m(e.pow[k],p('dPow'),65535);e.res[k]=m(e.res[k],p('dRes'),65535)}e.exp=m(e.exp,p('dExp'),9999999);e.coins=m(e.coins,p('dCoins'),65535);e.turns=Math.max(1,Math.min(9,e.turns+(parseInt($('dTurns').value)||0)));if(e.rate>0)e.rate=Math.max(1,Math.min(10,e.rate+(parseInt($('dDrop').value)||0)));e.hpregen=Math.max(0,Math.min(255,e.hpregen+(parseInt($('dRegen').value)||0)))}setDirty(true);drawEnemyList();toast('Changed '+n+' enemies')}
+function applyEnc(){const r=(parseFloat($('dRate').value)||0)/100,c=parseInt($('dCount').value)||0;let n=0;for(const t of S.tables){if(t.rate>0)t.rate=Math.max(1,Math.min(255,Math.round(t.rate*r)))}const seen=new Set();for(const t of S.tables)t.groups.forEach((g,i)=>{if(g&&t.weights[i]>0&&!seen.has(g)&&S.groups[g].kind===0){seen.add(g);for(const s of S.groups[g].slots)if(s.enemy!==11&&s.max>0){s.max=Math.max(s.min,Math.min(9,s.max+c));n++}}});setDirty(true);toast('Encounter rates scaled, '+n+' formation slots changed')}
+
+function tabHook(t){if(t==='items')initItems();if(t==='chars')initChars();if(t==='camera')loadCam();if(t==='maps')initMaps();if(t==='models')initModels();if(t==='music')initMusic();if(t==='text')initText()}
+async function loadCam(){try{const c=await api('/api/camera');showCam(c);showSk(await api('/api/skips'))}catch(e){toast(e.message,1)}}
+function showSk(k){$('skFast').value=k.fastText?'1':'0';$('skIntro').value=k.skipIntro?'1':'0';$('skState').textContent=(k.fastTextOk?'':'Fast-forward not available for this ROM. ')+(k.skipIntroOk?'':'Narration option not available for this ROM.')}
+async function setSkips(){try{showSk(await api('/api/skips',{fastText:$('skFast').value==='1',skipIntro:$('skIntro').value==='1'}));setDirty(true);toast('Speed-ups set, save the ROM to keep them')}catch(e){toast(e.message,1)}}
+function showCam(c){if(!c.supported){$('camState').textContent='This ROM has a camera routine DawnLab does not recognize.';return}$('camOn').value=c.enabled?'1':'0';$('camDist').value=c.dist;$('camTilt').value=c.tilt;$('camState').textContent=c.enabled?'Patch is on: max distance '+c.dist+', max tilt '+c.tilt+' degrees. Save the ROM to keep it.':'Original camera.'}
+function presetCam(d,t){$('camOn').value='1';$('camDist').value=d;$('camTilt').value=t}
+async function setCam(){try{const c=await api('/api/camera',{enabled:$('camOn').value==='1',dist:+$('camDist').value,tilt:+$('camTilt').value});showCam(c);setDirty(true);toast('Camera set, save the ROM to keep it')}catch(e){toast(e.message,1)}}
+async function refreshDirty(){try{const j=await api('/api/dirty');if(j.dirty)setDirty(true)}catch(e){}}
+async function up(url,file){const r=await fetch(url,{method:'POST',body:file});const j=await r.json();if(!r.ok)throw new Error(j.error||'error');return j}
+let MAPS=null,MAP=null,mapImg=null,view={x:0,y:0,z:1},selRec=-1,drag=null,placing=null,ALLK=null;
+async function initMaps(){if(!MAPS){MAPS=await api('/api/maps');drawMapList()}}
+function drawMapList(){const q=$('mq2').value.toLowerCase();$('maplist').innerHTML=MAPS.filter(m=>!q||m.includes(q)).map(m=>`<div class="it ${MAP&&MAP.folder===m?'sel':''}" onclick="openMap('${m}')"><div class="n">${m}</div></div>`).join('')}
+async function openMap(f){try{const j=await api('/api/map/info?folder='+f);MAP={folder:f,b:j.bounds,kinds:j.kinds.map((k,i)=>({type:k.type,name:k.name,src:i})),recs:j.recs.map((r,i)=>Object.assign(r,{src:i})),err:j.instError,dirty:false};selRec=-1;placing=null;mapImg=new Image();mapImg.onload=()=>{fitMap();drawMap()};mapImg.src='/api/map/view?folder='+f+'&t='+Date.now();drawMapList();drawMapSide()}catch(e){toast(e.message,1)}}
+function fitMap(){const bx=$('mapbox');const cv=$('mapcv');cv.width=bx.clientWidth;cv.height=bx.clientHeight;const s=Math.min(cv.width,cv.height)/1024;view={z:s,x:(cv.width-1024*s)/2,y:(cv.height-1024*s)/2}}
+function w2s(x,z){const b=MAP.b;return[(x-b.minX)*b.scale*view.z+view.x,(b.minY+z)*b.scale*view.z+view.y]}
+function s2w(px,py){const b=MAP.b;return[(px-view.x)/view.z/b.scale+b.minX,(py-view.y)/view.z/b.scale-b.minY]}
+const KC=['#f2b632','#5aa9e6','#57c27a','#e5534b','#c678dd','#56b6c2','#e5c07b','#ff8fa3'];
+function drawMap(){if(!MAP)return;const cv=$('mapcv'),c=cv.getContext('2d');c.fillStyle='#0c0a10';c.fillRect(0,0,cv.width,cv.height);if(mapImg&&mapImg.complete)c.drawImage(mapImg,view.x,view.y,1024*view.z,1024*view.z);c.font='11px sans-serif';MAP.recs.forEach((r,i)=>{const[x,y]=w2s(r.x,r.z);const col=KC[r.kind%KC.length];c.beginPath();c.arc(x,y,i===selRec?8:6,0,7);c.fillStyle=col;c.fill();c.lineWidth=2;c.strokeStyle=i===selRec?'#fff':'#000';c.stroke();if(i===selRec||view.z>1.4){c.fillStyle='#fff';c.strokeStyle='#000';c.lineWidth=3;const t=MAP.kinds[r.kind].name;c.strokeText(t,x+9,y+4);c.fillText(t,x+9,y+4)}})}
+function hitRec(px,py){let best=-1,bd=144;MAP.recs.forEach((r,i)=>{const[x,y]=w2s(r.x,r.z);const d=(x-px)**2+(y-py)**2;if(d<bd){bd=d;best=i}});return best}
+(function(){const bx=()=>$('mapbox');document.addEventListener('DOMContentLoaded',()=>{});setTimeout(()=>{const box=$('mapbox');box.addEventListener('mousedown',e=>{if(!MAP)return;const r=box.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;if(placing!==null&&e.button===0){const[x,z]=s2w(px,py);const base=MAP.recs.filter(q=>q.kind===placing).slice(-1)[0];const nr=Object.assign({},base||{index:0,flag:1,y:0,sx:1,sy:1,sz:1,roty:0},{kind:placing,x:+x.toFixed(2),z:+z.toFixed(2),src:base?base.src:-1});nr.index=MAP.recs.filter(q=>q.kind===placing).length;MAP.recs.push(nr);selRec=MAP.recs.length-1;MAP.dirty=true;if(!e.shiftKey)placing=null;drawMap();drawMapSide();return}const h=hitRec(px,py);if(e.button===0&&h>=0){selRec=h;drag={rec:h,ox:px,oy:py};drawMapSide()}else{drag={pan:true,ox:px,oy:py,vx:view.x,vy:view.y};if(e.button===0){selRec=-1;drawMapSide()}}drawMap()});window.addEventListener('mousemove',e=>{if(!drag||!MAP)return;const r=box.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;if(drag.pan){view.x=drag.vx+px-drag.ox;view.y=drag.vy+py-drag.oy}else{const[x,z]=s2w(px,py);const rc=MAP.recs[drag.rec];rc.x=+x.toFixed(2);rc.z=+z.toFixed(2);MAP.dirty=true;updSide()}drawMap()});window.addEventListener('mouseup',()=>{if(drag&&!drag.pan)drawMapSide();drag=null});box.addEventListener('wheel',e=>{if(!MAP)return;e.preventDefault();const r=box.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;const f=e.deltaY<0?1.2:1/1.2;view.x=px-(px-view.x)*f;view.y=py-(py-view.y)*f;view.z*=f;drawMap()},{passive:false});box.addEventListener('contextmenu',e=>e.preventDefault());window.addEventListener('resize',()=>{if(MAP){const cv=$('mapcv');cv.width=box.clientWidth;cv.height=box.clientHeight;drawMap()}});document.addEventListener('keydown',e=>{if(!$('s-maps').classList.contains('on')||!MAP||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if((e.key==='Delete'||e.key==='Backspace')&&selRec>=0){delRec()}if(e.key==='d'&&e.ctrlKey&&selRec>=0){e.preventDefault();dupRec()}})},0)})();
+function updSide(){const r=MAP.recs[selRec];if(!r)return;['x','y','z'].forEach(k=>{const el=$('ri_'+k);if(el)el.value=r[k]})}
+function drawMapSide(){if(!MAP)return;let h=`<h3>${MAP.folder}</h3><div class="btns"><button class="b gold" onclick="saveMap()">Apply map changes</button><button class="b" onclick="openMap(MAP.folder)">Revert</button></div><div class="btns"><a class="b" href="/api/models/obj?map=1&folder=${MAP.folder}">Export OBJ</a><button class="b" onclick="mapTextures()">Textures</button></div>`;
+if(MAP.err)h+=`<p class="note">${esc(MAP.err)}</p>`;
+h+=`<p class="hint">Drag objects to move them. Mouse wheel zooms, drag empty space to pan. Delete removes the selected object, Ctrl+D duplicates it.</p>`;
+const r=MAP.recs[selRec];if(r){h+=`<div class="card"><h3>${esc(MAP.kinds[r.kind].name)} #${selRec}</h3>${['x','y','z'].map(k=>`<div class="f"><label>${k.toUpperCase()}</label><input id="ri_${k}" type="number" step="0.5" value="${r[k]}" onchange="setRec('${k}',this.value)"></div>`).join('')}<div class="f"><label>Rotation (degrees)</label><input type="number" step="15" value="${(+r.roty).toFixed(1)}" onchange="setRec('roty',this.value)"></div><div class="f"><label>Scale X / Y / Z</label><div style="display:flex;gap:4px"><input type="number" step="0.1" value="${r.sx}" onchange="setRec('sx',this.value)"><input type="number" step="0.1" value="${r.sy}" onchange="setRec('sy',this.value)"><input type="number" step="0.1" value="${r.sz}" onchange="setRec('sz',this.value)"></div></div><div class="f"><label>Type</label><select onchange="setRec('kind',this.value)">${MAP.kinds.map((k,i)=>`<option value="${i}" ${i===r.kind?'selected':''}>${esc(k.name)}</option>`).join('')}</select></div><div class="btns"><button class="b" onclick="dupRec()">Duplicate</button><button class="b" onclick="delRec()">Delete</button></div></div>`}
+h+=`<div class="card"><h3>Add object</h3><div class="f"><label>Object type on this map</label><select id="addk">${MAP.kinds.map((k,i)=>`<option value="${i}">${esc(k.name)}</option>`).join('')}</select></div><div class="btns"><button class="b gold" onclick="startPlace()">Place on map</button></div><p class="hint">Click the map to drop it there. Hold Shift to place several.</p><div class="f"><label>Bring in an object type from another map</label><input id="kq" list="kl" placeholder="type to search"><datalist id="kl"></datalist></div><div class="btns"><button class="b" onclick="addKind()">Add type to this map</button></div><p class="hint">Types from other maps may need that map's graphics, test them in game.</p></div>`;
+h+=`<div class="card"><h3>Objects (${MAP.recs.length})</h3>${MAP.kinds.map((k,i)=>`<div style="color:${KC[i%KC.length]}">${esc(k.name)} · ${MAP.recs.filter(q=>q.kind===i).length}</div>`).join('')}</div>`;
+$('mapside').innerHTML=h;loadKindList()}
+async function loadKindList(){if(!ALLK)ALLK=await api('/api/map/kinds');const dl=$('kl');if(dl)dl.innerHTML=ALLK.map(k=>`<option value="${esc(k.name)}">`).join('')}
+function setRec(k,v){const r=MAP.recs[selRec];r[k]=k==='kind'?+v:parseFloat(v)||0;MAP.dirty=true;drawMap();if(k==='kind')drawMapSide()}
+function delRec(){MAP.recs.splice(selRec,1);selRec=-1;MAP.dirty=true;drawMap();drawMapSide()}
+function dupRec(){const r=Object.assign({},MAP.recs[selRec]);r.x+=1;r.z+=1;r.index=MAP.recs.filter(q=>q.kind===r.kind).length;MAP.recs.push(r);selRec=MAP.recs.length-1;MAP.dirty=true;drawMap();drawMapSide()}
+function startPlace(){placing=+$('addk').value;toast('Click on the map to place it')}
+function addKind(){const n=$('kq').value.trim();const k=(ALLK||[]).find(x=>x.name===n);if(!k){toast('Pick a type from the list',1);return}if(MAP.kinds.some(x=>x.name===n)){toast('Already on this map');return}MAP.kinds.push({type:k.type,name:k.name,src:-1});MAP.dirty=true;drawMapSide();$('addk').value=MAP.kinds.length-1;toast('Type added, now place it on the map')}
+async function saveMap(){const used=new Set(MAP.recs.map(r=>r.kind));try{const j=await api('/api/map/save',{folder:MAP.folder,kinds:MAP.kinds,recs:MAP.recs.map((r,i)=>Object.assign({},r,{index:MAP.recs.slice(0,i).filter(q=>q.kind===r.kind).length}))});setDirty(true);toast('Map objects updated ('+j.objects+'), save the ROM to keep them');openMap(MAP.folder)}catch(e){toast(e.message,1)}}
+async function mapTextures(){showTextures('/api/models/textures?map=1&folder='+MAP.folder,'map=1&folder='+MAP.folder,$('mapside'),()=>{mapImg.src='/api/map/view?folder='+MAP.folder+'&t='+Date.now()})}
+async function showTextures(listUrl,q,el,after){try{const ts=await api(listUrl);let h=`<h3>Textures</h3><p class="hint">Download a texture, edit it in any paint program at the same size, then upload it back. Colors are reduced to fit the original format.</p><div class="btns"><button class="b" onclick="${el.id==='mapside'?'drawMapSide()':'selModel(curModel)'}">Back</button></div>`;h+=ts.map(t=>`<div class="texrow"><img src="/api/models/tex?${q}&name=${encodeURIComponent(t.name)}&t=${Date.now()}"><div class="ti"><b>${esc(t.name)}</b><br>${t.w}×${t.h} · ${t.formatName}${t.palette?'<br>palette '+esc(t.palette):''}</div><div style="display:flex;flex-direction:column;gap:4px"><a class="b" href="/api/models/tex?${q}&name=${encodeURIComponent(t.name)}&dl=1">PNG</a><span class="b filebtn">Upload<input type="file" accept="image/png" onchange="upTex(this,'${q}','${esc(t.name)}','${el.id}')"></span></div></div>`).join('');el.innerHTML=h;el._after=after}catch(e){toast(e.message,1)}}
+async function upTex(inp,q,name,elid){const f=inp.files[0];if(!f)return;try{await up('/api/models/tex?'+q+'&name='+encodeURIComponent(name),f);setDirty(true);toast('Texture replaced');const el=$(elid);el.querySelectorAll('img').forEach(i=>i.src=i.src.replace(/&t=\d+/,'&t='+Date.now()));if(el._after)el._after()}catch(e){toast(e.message,1)}}
+let curModel=null;
+function initModels(){drawModels()}
+function drawModels(){if(!S)return;const q=($('moq').value||'').toLowerCase();const users={};for(const [id,f] of Object.entries(S.models)){(users[f]=users[f]||[]).push(E(+id)?E(+id).name:id)}$('mgrid').innerHTML=S.modelFolders.filter(f=>!q||f.includes(q)||(users[f]||[]).join(' ').toLowerCase().includes(q)).map(f=>`<div class="mcard ${f===curModel?'sel':''}" onclick="selModel('${f}')"><img loading="lazy" src="${fspr(f,128)}"><div>${f}</div><div style="color:var(--dim)">${esc((users[f]||[]).slice(0,2).join(', '))}</div></div>`).join('')}
+function selModel(f){curModel=f;drawModels();const users=Object.entries(S.models).filter(([id,m])=>m===f).map(([id])=>E(+id)?E(+id).name:id);$('mside').innerHTML=`<h3>${f}</h3><img src="${fspr(f,256)}&t=${Date.now()}" style="width:256px;height:256px;object-fit:contain;background:radial-gradient(#2e2840,#141118);border-radius:10px"><p class="note">Used by: ${esc(users.join(', ')||'nothing in the editor list')}</p><p class="note">Format: Nintendo DS NSBMD model with its textures, packed in a .cbarc archive together with the battle animations.</p>
+<div class="card"><h3>Replace</h3><div class="btns"><button class="b gold" onclick="swapModel()">Use another game model here</button></div><div class="btns"><span class="b filebtn">Import .nsbmd<input type="file" accept=".nsbmd,.bmd" onchange="upModel(this,'nsbmd')"></span><span class="b filebtn">Import .cbarc<input type="file" accept=".cbarc" onchange="upModel(this,'raw')"></span></div><p class="hint">An imported .nsbmd keeps this monster's animations, so it should use the same skeleton (bone names and count) as the original.</p></div>
+<div class="card"><h3>Export</h3><div class="btns"><a class="b" href="/api/models/obj?folder=${f}">OBJ + textures</a><a class="b" href="/api/models/nsbmd?folder=${f}">.nsbmd</a><a class="b" href="/api/models/raw?folder=${f}">.cbarc</a></div></div>
+<div class="btns"><button class="b" onclick="showTextures('/api/models/textures?folder=${f}','folder=${f}',$('mside'),()=>{})">Edit textures</button></div>`}
+function swapModel(){pickMode='model';pickCb=async src=>{try{await api('/api/models/swap',{target:curModel,source:src});setDirty(true);toast(curModel+' now uses the '+src+' model');bust();selModel(curModel)}catch(e){toast(e.message,1)}};$('mtitle').textContent='Copy which model into '+curModel+'?';$('mq').value='';openModal()}
+async function upModel(inp,kind){const f=inp.files[0];if(!f)return;try{await up('/api/models/'+kind+'?folder='+curModel,f);setDirty(true);toast('Model imported');bust();selModel(curModel)}catch(e){toast(e.message,1)}}
+function bust(){document.querySelectorAll('img').forEach(i=>{if(i.src.includes('/sprite/'))i.src=i.src.replace(/&t=\d+/,'')+'&t='+Date.now()})}
+let MUS=null;
+async function initMusic(){try{MUS=await api('/api/music');drawMusic()}catch(e){toast(e.message,1)}}
+function drawMusic(){const bankOpts=n=>Array.from({length:MUS.banks},(_,i)=>`<option value="${i}" ${i===n?'selected':''}>bank ${i}</option>`).join('');
+$('seqlist').innerHTML=MUS.seqs.map(q=>`<div class="trow"><span class="tn">${esc(q.name)}</span><span class="td">#${q.id}</span><button class="b gold" onclick="openSong(${q.id})">Open</button><a class="b" href="/api/music/midi?id=${q.id}">MIDI</a><span class="b filebtn">Replace with MIDI<input type="file" accept=".mid,.midi" onchange="upMidi(this,${q.id})"></span><label class="note"><input type="checkbox" id="lp${q.id}" checked> loop</label><select id="bk${q.id}">${bankOpts(q.bank)}</select><span class="note">vol</span><input type="number" id="vo${q.id}" value="${q.volume}" min="0" max="127"><button class="b" onclick="seqInfo(${q.id})">Set</button><span class="note">tempo %</span><input type="number" id="rt${q.id}" value="100"><span class="note">pitch</span><input type="number" id="rp${q.id}" value="0" min="-24" max="24"><button class="b" onclick="remix(${q.id})">Remix</button></div>`).join('');
+$('strmlist').innerHTML=MUS.strms.map(q=>`<div class="trow"><span class="tn">${esc(q.name)}</span><span class="td">${q.seconds}s · ${q.channels===2?'stereo':'mono'}</span><button class="b" onclick="playStrm(${q.id},this)">Play</button><a class="b" href="/api/music/wav?id=${q.id}&dl=1">WAV</a><span class="b filebtn">Replace with WAV<input type="file" accept=".wav" onchange="upWav(this,${q.id})"></span></div>`).join('')}
+let audio=null;
+function playStrm(id,btn){if(audio){audio.pause();if(audio._id===id){audio=null;btn.textContent='Play';return}}document.querySelectorAll('#strmlist button').forEach(b=>b.textContent='Play');audio=new Audio('/api/music/wav?id='+id+'&t='+Date.now());audio._id=id;audio.play();btn.textContent='Stop';audio.onended=()=>{btn.textContent='Play';audio=null}}
+async function upMidi(inp,id){const f=inp.files[0];if(!f)return;try{await up('/api/music/midi?id='+id+'&loop='+($('lp'+id).checked?1:0)+'&bank='+$('bk'+id).value,f);setDirty(true);toast('Song replaced');initMusic()}catch(e){toast(e.message,1)}}
+async function upWav(inp,id){const f=inp.files[0];if(!f)return;try{await up('/api/music/wav?id='+id,f);setDirty(true);toast('Stream replaced');initMusic()}catch(e){toast(e.message,1)}}
+async function seqInfo(id){try{await api('/api/music/seqinfo',{id,bank:+$('bk'+id).value,volume:+$('vo'+id).value});setDirty(true);toast('Song settings changed')}catch(e){toast(e.message,1)}}
+async function remix(id){try{const j=await api('/api/music/remix',{id,tempo:+$('rt'+id).value||100,transpose:+$('rp'+id).value||0,volume:100});setDirty(true);toast('Remixed ('+j.changed+' changes). Remixes stack, reload the ROM to undo.');initMusic()}catch(e){toast(e.message,1)}}
+let TF=null,TCUR=null,TS=[],TSEL=-1;
+async function initText(){if(!TF)loadTextFiles()}
+async function loadTextFiles(){try{TF=await api('/api/text/files?lang='+$('tlang').value);$('tfiles').innerHTML=TF.map(f=>`<div class="it ${TCUR===f.path?'sel':''}" onclick="openText('${f.path}')"><div class="n">${esc(f.name)}<small>${f.count} lines</small></div></div>`).join('')}catch(e){toast(e.message,1)}}
+async function openText(p,sel){try{TS=await api('/api/text/get?path='+encodeURIComponent(p));TCUR=p;TSEL=sel===undefined?-1:sel;drawTextLines();drawTextEdit();loadTextFilesSel()}catch(e){toast(e.message,1)}}
+function loadTextFilesSel(){document.querySelectorAll('#tfiles .it').forEach((el,i)=>el.classList.toggle('sel',TF[i]&&TF[i].path===TCUR))}
+function drawTextLines(){$('tlines').innerHTML=TS.map((t,i)=>`<div class="strow ${i===TSEL?'sel':''}" onclick="TSEL=${i};drawTextEdit();document.querySelectorAll('.strow').forEach((e,k)=>e.classList.toggle('sel',k===${i}))"><span class="i">${i}</span><span class="t">${esc(t)||'<span style=color:var(--dim)>(empty)</span>'}</span></div>`).join('');if(TSEL>=0){const el=document.querySelectorAll('.strow')[TSEL];if(el)el.scrollIntoView({block:'center'})}}
+function drawTextEdit(){let h=`<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><b>${esc(TCUR.replace('data/msg/',''))}</b><span class="note">${TS.length} lines</span><span style="flex:1"></span><button class="b" onclick="addLine()">Add new line</button><button class="b gold" onclick="saveText()">Apply text changes</button></div>`;if(TSEL>=0)h+=`<div class="note">Line ${TSEL}</div><textarea id="tarea" oninput="TS[TSEL]=this.value;const r=document.querySelectorAll('.strow')[TSEL];if(r)r.querySelector('.t').textContent=this.value">${esc(TS[TSEL])}</textarea>`;else h+=`<p class="note">Click a line to edit it.</p>`;$('tedit').innerHTML=h}
+function addLine(){TS.push('');TSEL=TS.length-1;drawTextLines();drawTextEdit();toast('New line '+TSEL+' added. The game only shows lines that its scripts ask for.')}
+async function saveText(){try{await api('/api/text/set',{path:TCUR,strings:TS});setDirty(true);toast('Text updated, save the ROM to keep it')}catch(e){toast(e.message,1)}}
+async function textSearch(){const q=$('tq').value;if(q.length<2)return;try{const hits=await api('/api/text/search?lang='+$('tlang').value+'&q='+encodeURIComponent(q));$('tfiles').innerHTML=`<div class="it" onclick="loadTextFiles()"><div class="n">← back to files<small>${hits.length} matches</small></div></div>`+hits.map(h=>`<div class="it" onclick="openText('${h.path}',${h.index})"><div class="n">${esc(h.name)} #${h.index}<small>${esc(h.text.slice(0,80))}</small></div></div>`).join('')}catch(e){toast(e.message,1)}}
+
+
+let SONG=null,CH=null,chSel=null;
+const ITYPE={0:'empty',1:'sample',2:'square wave',3:'noise',16:'drum kit',17:'split instrument'};
+async function openSong(id){try{const j=await api('/api/music/tracks?id='+id);SONG=Object.assign(j,{id,mute:new Set()});drawSong();$('songpanel').scrollIntoView()}catch(e){toast(e.message,1)}}
+function instOpts(sel){return SONG.instruments.map((t,i)=>t?`<option value="${i}" ${i===sel?'selected':''}>${i} · ${ITYPE[t]||'type '+t}</option>`:'').join('')}
+function drawSong(){const q=MUS.seqs.find(x=>x.id===SONG.id);let h=`<h3>${esc(q.name)} · bank ${SONG.bank} · about ${SONG.seconds}s</h3><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><button class="b gold" onclick="playSong()">Play preview</button><audio id="songaudio" controls style="flex:1"></audio><button class="b" onclick="$('songpanel').style.display='none';const a=$('songaudio');if(a)a.pause()">Close</button></div><p class="hint">Tick tracks to silence them in the preview, then press Play preview. Mute in game and Set instrument change the ROM. Preview sound is an approximation of the DS sound chip.</p>`;
+h+=SONG.tracks.map(t=>`<div class="trow"><span class="tn">Track ${t.index}</span><span class="td">${t.notes} notes</span><label class="note"><input type="checkbox" ${SONG.mute.has(t.index)?'checked':''} onchange="this.checked?SONG.mute.add(${t.index}):SONG.mute.delete(${t.index})"> silence in preview</label>${(t.programs||[0]).map(p=>`<button class="b" onclick="playInst(${p})">▶ inst ${p} ${ITYPE[SONG.instruments[p]]||''}</button>`).join('')}<button class="b" onclick="muteTrack(${t.index})">Mute in game</button><select id="np${t.index}">${instOpts((t.programs||[0])[0])}</select><button class="b" onclick="playInst(+$('np${t.index}').value)">▶</button><button class="b" onclick="setInst(${t.index})">Set instrument</button></div>`).join('');
+$('songpanel').innerHTML=h;$('songpanel').style.display='block'}
+function playSong(){const a=$('songaudio');a.src='/api/music/play?id='+SONG.id+'&mute='+[...SONG.mute].join(',')+'&t='+Date.now();a.play();toast('Rendering preview...')}
+function playInst(p){if(audio)audio.pause();audio=new Audio('/api/music/inst?bank='+SONG.bank+'&prog='+p+'&key=60&t='+Date.now());audio.play()}
+async function muteTrack(t){if(!confirm('Silence track '+t+' in the game?'))return;try{const j=await api('/api/music/track',{id:SONG.id,track:t,mute:true,prog:-1});setDirty(true);toast('Track '+t+' muted ('+j.changed+' notes). Reload the ROM to undo.');openSong(SONG.id)}catch(e){toast(e.message,1)}}
+async function setInst(t){try{const p=+$('np'+t).value;const j=await api('/api/music/track',{id:SONG.id,track:t,mute:false,prog:p});setDirty(true);toast('Track '+t+' now uses instrument '+p);openSong(SONG.id)}catch(e){toast(e.message,1)}}
+async function initChars(){if(!CH){try{CH=await api('/api/chars');drawChars()}catch(e){toast(e.message,1)}}}
+function chName(p){return p.split('/').pop().replace(/\.(narc|cbarc)$/,'')}
+function drawChars(){if(!CH)return;const q=$('chq').value.toLowerCase();const list=CH[$('chk').value]||[];$('chgrid').innerHTML=list.filter(p=>!q||chName(p).includes(q)).slice(0,300).map(p=>`<div class="mcard ${p===chSel?'sel':''}" onclick="selChar('${p}')"><img loading="lazy" src="/api/sprite2?s=128&path=${encodeURIComponent(p)}"><div>${chName(p)}</div></div>`).join('')}
+function selChar(p){chSel=p;drawChars();$('chside').innerHTML=`<h3>${chName(p)}</h3><img src="/api/sprite2?s=256&path=${encodeURIComponent(p)}&t=${Date.now()}" style="width:256px;height:256px;object-fit:contain;background:radial-gradient(#2e2840,#141118);border-radius:10px"><div class="btns"><button class="b gold" onclick="pickCharSource()">Replace with another character</button></div><p class="hint">The whole model file is copied, including its animations, so the new character moves with their own walk and pose animations.</p>`}
+function pickCharSource(){pickMode='char';pickCb=async src=>{try{await api('/api/chars/swap',{target:chSel,source:src});setDirty(true);toast(chName(chSel)+' now uses '+chName(src));selChar(chSel);document.querySelectorAll('#chgrid img').forEach(i=>{if(i.src.includes(encodeURIComponent(chSel)))i.src=i.src+'&t='+Date.now()})}catch(e){toast(e.message,1)}};$('mtitle').textContent='Who should replace '+chName(chSel)+'?';$('mq').value='';openModal()}
+
+
+let IT=null,ITCH={i:new Map(),a:new Map(),n:{}};
+async function initItems(){if(!IT){try{IT=await api('/api/items');drawItems()}catch(e){toast(e.message,1)}}}
+const ELN=['Venus','Mercury','Mars','Jupiter','none'];
+function nf(v,on,w){return `<input type="number" value="${v}" style="width:${w||64}px" onchange="${on}">`}
+function dupSlots(){const seen=new Map(),out=new Map();for(const it of IT.items){if(it.id===0||it.id>=269)continue;const k=(it.name||'').toLowerCase()+'|'+it.price+'|'+it.attack+'|'+it.defense+'|'+it.kind;if(seen.has(k))out.set(it.id,seen.get(k));else seen.set(k,it.id)}return out}
+function drawItems(){if(!IT)return;const q=$('iq').value.toLowerCase().replace('#','');let mode=$('imode').value;let h='',n=0;const dup=dupSlots();const onlyFree=mode==='free';if(onlyFree)mode='items';
+if(mode==='items'){h+=`<div class="trow" style="font-size:11px;color:var(--dim)"><span style="width:40px">#</span><span style="width:150px"></span><span style="width:170px">name</span><span style="width:64px">price</span><span style="width:64px">attack</span><span style="width:64px">defense</span><span style="width:90px">element</span><span style="width:64px">kind</span><span style="width:64px">class</span><span style="width:64px">equip bits</span><span style="width:64px">use move</span></div>`;for(const it of IT.items){if(it.id===0)continue;if(onlyFree&&!dup.has(it.id))continue;if(q&&!(String(it.id)===q||(it.name||'').toLowerCase().includes(q)))continue;if(++n>150)break;const tag=dup.has(it.id)?`<span class="tag u" style="width:150px;text-align:center" title="Same item as slot ${dup.get(it.id)}">copy of #${dup.get(it.id)}, replaceable</span>`:(it.id>=269?'<span class="tag" style="width:150px;text-align:center">system, leave alone</span>':(onlyFree?'':'<span style="width:150px"></span>'));h+=`<div class="trow"><span style="width:40px;color:var(--gold)">${it.id}</span>${tag}<input value="${esc(it.name||'')}" style="width:170px" onchange="setDirty(true);ITCH.n[${181+it.id}]=this.value;ITCH.n[${459+it.id}]=this.value+'s';it(${it.id}).name=this.value">${nf(it.price,`ie(${it.id},'price',this.value)`)}${nf(it.attack,`ie(${it.id},'attack',this.value)`)}${nf(it.defense,`ie(${it.id},'defense',this.value)`)}<select style="width:90px" onchange="ie(${it.id},'element',this.value)">${ELN.map((e,i)=>`<option value="${i}" ${it.element===i?'selected':''}>${e}</option>`).join('')}</select>${nf(it.kind,`ie(${it.id},'kind',this.value)`)}${nf(it.class,`ie(${it.id},'class',this.value)`)}${nf(it.equip,`ie(${it.id},'equip',this.value)`)}${nf(it.useabil,`ie(${it.id},'useabil',this.value)`)}</div>`}}
+else{h+=`<div class="trow" style="font-size:11px;color:var(--dim)"><span style="width:40px">#</span><span style="width:170px">name</span><span style="width:64px">PP</span><span style="width:64px">power</span><span style="width:90px">element</span><span style="width:64px">range</span><span style="width:64px">target</span><span style="width:64px">type</span><span style="width:64px">effect</span></div>`;for(const a of IT.abilities){if(a.id===0)continue;if(q&&!(String(a.id)===q||(a.name||'').toLowerCase().includes(q)))continue;if(++n>150)break;h+=`<div class="trow"><span style="width:40px;color:var(--gold)">${a.id}</span><input value="${esc(a.name||'')}" style="width:170px" onchange="setDirty(true);ITCH.n[${1015+a.id}]=this.value;ab(${a.id}).name=this.value">${nf(a.pp,`ae(${a.id},'pp',this.value)`)}${nf(a.power,`ae(${a.id},'power',this.value)`)}<select style="width:90px" onchange="ae(${a.id},'element',this.value)">${ELN.map((e,i)=>`<option value="${i}" ${a.element===i?'selected':''}>${e}</option>`).join('')}</select>${nf(a.range,`ae(${a.id},'range',this.value)`)}${nf(a.target,`ae(${a.id},'target',this.value)`)}${nf(a.type,`ae(${a.id},'type',this.value)`)}${nf(a.effect,`ae(${a.id},'effect',this.value)`)}</div>`}}
+if(onlyFree)h=`<p class="note">These slots are exact copies of another item, so they are the safest to turn into a new weapon or armor. Rename it, set stats, Apply changes, then give it out through an enemy drop in the Enemies tab. Test in game, the game might hand out one copy somewhere.</p>`+h;$('ilist').innerHTML=h;$('icount').textContent=n>150?'showing 150, search to narrow':''}
+function it(id){return IT.items.find(x=>x.id===id)}
+function ab(id){return IT.abilities.find(x=>x.id===id)}
+function ie(id,k,v){const x=it(id);x[k]=parseInt(v)||0;ITCH.i.set(id,x);setDirty(true)}
+function ae(id,k,v){const x=ab(id);x[k]=parseInt(v)||0;ITCH.a.set(id,x);setDirty(true)}
+async function saveItems(){try{IT=await api('/api/items',{items:[...ITCH.i.values()],abilities:[...ITCH.a.values()],names:ITCH.n});ITCH={i:new Map(),a:new Map(),n:{}};setDirty(true);drawItems();toast('Items and moves updated, save the ROM to keep them')}catch(e){toast(e.message,1)}}
+
+async function saveRom(){try{const j=await api('/api/save',{enemies:S.enemies,groups:S.groups,tables:S.tables,out:$('outPath').value});setDirty(false);toast('Saved '+j.saved)}catch(e){toast(e.message,1)}}
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+(async()=>{try{const j=await api('/api/state');if(j.loaded)load(j);else if(j.lastRom)$('romPath').value=j.lastRom}catch(e){}})();
+</script>
+</body>
+</html>
