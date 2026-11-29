@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=DawnLab
+Comment=Golden Sun Dark Dawn editor
+Exec=dawnlab %f
+Icon=dawnlab
+Categories=Game;Utility;
+Terminal=false
