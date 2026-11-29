@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -27,11 +28,11 @@ type Config struct {
 }
 
 type App struct {
-	mu       sync.Mutex
-	game     *Game
-	rom      *ROM
-	cfg      Config
-	cfgPath  string
+	mu         sync.Mutex
+	game       *Game
+	rom        *ROM
+	cfg        Config
+	cfgPath    string
 	sprites    map[string][]byte
 	lastPing   time.Time
 	sdat       *SDAT
@@ -321,6 +322,37 @@ func openWindow(url string) {
 		}
 	}
 	app := "--app=" + url
+	if runtime.GOOS == "windows" {
+		var paths []string
+		for _, env := range []string{"ProgramFiles", "ProgramFiles(x86)", "LocalAppData"} {
+			base := os.Getenv(env)
+			if base == "" {
+				continue
+			}
+			paths = append(paths,
+				filepath.Join(base, "BraveSoftware", "Brave-Browser", "Application", "brave.exe"),
+				filepath.Join(base, "Google", "Chrome", "Application", "chrome.exe"),
+				filepath.Join(base, "Microsoft", "Edge", "Application", "msedge.exe"),
+				filepath.Join(base, "Vivaldi", "Application", "vivaldi.exe"),
+				filepath.Join(base, "Chromium", "Application", "chrome.exe"))
+		}
+		for _, p := range paths {
+			if _, err := os.Stat(p); err == nil {
+				cmd := exec.Command(p, app)
+				if cmd.Start() == nil {
+					go cmd.Wait()
+					return
+				}
+			}
+		}
+		cmd := exec.Command("rundll32", "url.dll,FileProtocolHandler", url)
+		if cmd.Start() == nil {
+			go cmd.Wait()
+			return
+		}
+		fmt.Println("Open this address in your browser:", url)
+		return
+	}
 	native := [][]string{
 		{"brave-browser", app},
 		{"brave", app},
